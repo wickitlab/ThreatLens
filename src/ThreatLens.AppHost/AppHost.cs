@@ -25,7 +25,9 @@ builder.AddProject<Projects.ThreatLens_Query_Api>("query-api")
     .WaitFor(threatLensDb);
 
 builder.AddProject<Projects.ThreatLens_Dashboard>("dashboard")
+    .WithReference(threatLensDb)
     .WithReference(redis)
+    .WaitFor(threatLensDb)
     .WaitFor(redis);
 
 builder.Build().Run();
