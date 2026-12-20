@@ -37,8 +37,14 @@ app.MapPost("/events", async (IngestRequest req, ThreatLensDbContext db, Cancell
     return Results.Created($"/events/{ev.Id}", new { ev.Id });
 }).AddEndpointFilter(ApiKeyEndpointFilter.RequireKey);
 
+// One request must not be able to insert an unbounded number of rows.
+const int MaxBatch = 1000;
+
 app.MapPost("/events/batch", async (IngestRequest[] reqs, ThreatLensDbContext db, CancellationToken ct) =>
 {
+    if (reqs.Length > MaxBatch)
+        return Results.BadRequest(new { error = $"at most {MaxBatch} events per batch" });
+
     var now = DateTimeOffset.UtcNow;
     var events = reqs.Select(r => new LogEvent
     {
