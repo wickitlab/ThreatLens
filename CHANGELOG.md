@@ -14,6 +14,9 @@ tagged yet.
 - License section normalized to plain-text dual-license form (#74, #76)
 - Dependabot schedule set to monthly; routine dependency bumps across Aspire, EF Core, Npgsql, and
   the test stack
+- The AppHost adds its services with `AddDotnetProject` from `Aspire.Hosting.Dotnet`, because Aspire 17
+  made `AddProject<T>` obsolete (four CS0618 build warnings). It builds the services itself when it
+  starts, so it no longer references them as projects
 
 ### Added
 
