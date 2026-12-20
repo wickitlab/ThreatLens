@@ -23,6 +23,9 @@ tagged yet.
 ### Fixed
 
 - The AppHost now passes the database to the dashboard, which could not start under Aspire without it
+- A fresh database gets its tables again. Since the EF Core 10.0.15 bump (#9) the services shipped EF Core
+  Relational 10.0.14, so the migrations, built against 10.0.15, never loaded. `ThreatLens.Data` now
+  references Relational 10.0.15 directly
 
 ### Security
 
