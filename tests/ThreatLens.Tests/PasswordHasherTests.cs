@@ -44,16 +44,4 @@ public class PasswordHasherTests
         Assert.False(PasswordHasher.Verify("x", "pbkdf2$100$zz$zz"));
         Assert.False(PasswordHasher.Verify("x", ""));
     }
-
-    [Fact]
-    public void GeneratedBootstrapPasswordsAreUrlSafeAndUnique()
-    {
-        var a = PasswordHasher.GenerateBootstrapPassword();
-        var b = PasswordHasher.GenerateBootstrapPassword();
-        Assert.NotEqual(a, b);
-        Assert.True(a.Length >= 20);
-        Assert.DoesNotContain('+', a);
-        Assert.DoesNotContain('/', a);
-        Assert.DoesNotContain('=', a);
-    }
 }

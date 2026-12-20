@@ -36,13 +36,14 @@ few business days.
   (`src/ThreatLens.Data/ApiKeyAuth.cs`). Only a SHA-256 hash is
   persisted. Lookups compare hashes in fixed time
   (`CryptographicOperations.FixedTimeEquals`). Plaintext keys are
-  emitted exactly once at warning-log level. `RevokedAt` short-
-  circuits validation. `LastUsedAt` updates are throttled to once
+  never logged. `RevokedAt` short-circuits validation. `LastUsedAt` updates are throttled to once
   per 5 minutes to avoid write amplification.
 - **Bootstrap ingest key.** Seeded on first Ingest API startup
-  (`src/ThreatLens.Ingest.Api/IngestAuth.cs`). Logged once. Cannot
-  be retrieved later, only rotated by inserting a new key and
-  revoking the old row.
+  from `THREATLENS_INGEST_KEY`, which must be `tl_` plus at least
+  32 characters (`src/ThreatLens.Ingest.Api/IngestAuth.cs`,
+  `src/ThreatLens.Data/BootstrapSecrets.cs`). Never logged; a fresh
+  install without it refuses to start. Rotated by inserting a new
+  key and revoking the old row.
 - **Service credentials.** The Dashboard's outbound key is created
   on first run via `EnsureServiceCredentialAsync` and stored in
   `service_credentials.raw_key` in plaintext alongside its hashed
@@ -57,9 +58,17 @@ few business days.
   `CryptographicOperations.FixedTimeEquals`.
 - **Bootstrap admin.** Created on first Dashboard startup if the
   `users` table is empty
-  (`DashboardAuth.SeedBootstrapAdminAsync`). Password sourced from
-  `THREATLENS_ADMIN_PASSWORD` if present and at least 12 characters,
-  otherwise generated (18 random bytes, base64url) and logged once.
+  (`DashboardAuth.SeedBootstrapAdminAsync`). Password taken from
+  `THREATLENS_ADMIN_PASSWORD`, at least 12 characters, and never
+  logged; a fresh install without it refuses to start rather than
+  make one up and print it.
+- **Where the bootstrap secrets come from.** The AppHost generates
+  both on the first run (`GenerateParameterDefault`, persisted) and
+  keeps them in Aspire's secrets store on the developer's machine
+  (`~/.aspire/secrets/<UserSecretsId>/`) as
+  `Parameters:threatlens-admin-password` and
+  `Parameters:threatlens-ingest-key`, the same way Aspire keeps the
+  Postgres password it generates.
 
 ## Cookie / session hardening
 
@@ -95,14 +104,17 @@ In `DashboardAuth.AddDashboardAuth`:
 - **No rate limiting.** Neither API uses ASP.NET rate limiting
   middleware, so a stolen key has no throttling between it and
   Postgres.
-- **Migrations on startup.** Every service runs
-  `db.Database.MigrateAsync()` on boot. A compromised service
-  account therefore has DDL rights on the database.
+- **Migrations on startup.** Every service applies pending
+  migrations on boot (`MigrateOneAtATimeAsync`, which holds a
+  Postgres advisory lock so only one service migrates at a time).
+  A compromised service account therefore has DDL rights on the
+  database.
 - **Health endpoints.** `/health` and `/alive` are mapped only in
   development (`ServiceDefaults/Extensions.cs`); production exposure
   needs a deliberate decision.
 - **No audit log.** API key use, login attempts, and rule changes
   are not separately audited beyond standard request logs.
-- **Bootstrap secrets in logs.** Initial ingest key and bootstrap
-  admin password are written to the application log. Anyone with
-  access to that log stream during first start can read them.
+- **Bootstrap secrets in Aspire's secrets store.** Under Aspire,
+  the generated admin password and ingest key sit in plaintext in
+  the AppHost's file under `~/.aspire/secrets` on the developer's
+  machine, next to the Postgres password Aspire generates.

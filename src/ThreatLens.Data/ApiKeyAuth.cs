@@ -7,7 +7,7 @@ namespace ThreatLens.Data;
 
 /// Helpers for issuing and validating API keys. Keys are 32 random bytes
 /// encoded as URL-safe base64 ("tl_" prefix for human recognition). Only the
-/// SHA-256 hash is persisted; the plaintext key is shown once at creation.
+/// SHA-256 hash is persisted; the plaintext key is never logged.
 public static class ApiKeyAuth
 {
     public const string KeyPrefixLabel = "tl_";
@@ -67,6 +67,9 @@ public static class ApiKeyAuth
     /// matching ApiKey row) on the fly if it does not yet exist. Idempotent:
     /// safe to call from multiple services concurrently; the unique index on
     /// ApiKey.Name and the ServiceCredential primary key prevent duplicates.
+    /// Both rows go in one SaveChanges, which EF wraps in a transaction of its
+    /// own; an explicit transaction would be refused by the retrying execution
+    /// strategy that Aspire's Npgsql integration turns on.
     public static async Task<string> EnsureServiceCredentialAsync(
         ThreatLensDbContext db,
         string name,
@@ -78,29 +81,26 @@ public static class ApiKeyAuth
         var raw = GenerateKey();
         var now = DateTimeOffset.UtcNow;
 
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        db.ApiKeys.Add(new ApiKey
+        {
+            Name = name,
+            KeyHash = HashKey(raw),
+            KeyPrefix = PrefixFor(raw),
+            CreatedAt = now,
+        });
+        db.ServiceCredentials.Add(new ServiceCredential
+        {
+            Name = name,
+            RawKey = raw,
+            CreatedAt = now,
+        });
         try
         {
-            db.ApiKeys.Add(new ApiKey
-            {
-                Name = name,
-                KeyHash = HashKey(raw),
-                KeyPrefix = PrefixFor(raw),
-                CreatedAt = now,
-            });
-            db.ServiceCredentials.Add(new ServiceCredential
-            {
-                Name = name,
-                RawKey = raw,
-                CreatedAt = now,
-            });
             await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
             return raw;
         }
         catch (DbUpdateException)
         {
-            await tx.RollbackAsync(ct);
             // Someone else won the race; re-read.
             db.ChangeTracker.Clear();
             var row = await db.ServiceCredentials.FindAsync([name], ct);

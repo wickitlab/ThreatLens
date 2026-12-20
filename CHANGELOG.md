@@ -19,3 +19,25 @@ tagged yet.
 
 - Ingest API, Query API, Correlator worker, and Blazor dashboard scaffolding on .NET Aspire
 - CI (`ci.yml`) running restore, build, and tests; CodeQL scanning (`security.yml`)
+
+### Fixed
+
+- The AppHost now passes the database to the dashboard, which could not start under Aspire without it
+- A fresh database gets its tables again. Since the EF Core 10.0.15 bump (#9) the services shipped EF Core
+  Relational 10.0.14, so the migrations, built against 10.0.15, never loaded. `ThreatLens.Data` now
+  references Relational 10.0.15 directly
+- Services no longer race each other through the migrations on a fresh database, where the slower one
+  crashed with "relation already exists". Each takes a Postgres advisory lock first, so one migrates and
+  the rest find nothing left to apply
+- The dashboard can create its Query API credential again. `EnsureServiceCredentialAsync` opened its own
+  transaction, which the retrying execution strategy of Aspire's Npgsql integration refuses; one
+  `SaveChanges` already writes both rows atomically
+
+### Security
+
+- The bootstrap admin password and the first ingest key now come from `THREATLENS_ADMIN_PASSWORD` and
+  `THREATLENS_INGEST_KEY`, which the AppHost generates once and keeps in Aspire's secrets store
+  (`~/.aspire/secrets`). The services
+  no longer make them up and write them to the application log, and a fresh install without them
+  refuses to start (CodeQL `cs/cleartext-storage-of-sensitive-information` and
+  `cs/exposure-of-sensitive-information`)

@@ -42,16 +42,4 @@ public static class PasswordHasher
         var derived = Rfc2898DeriveBytes.Pbkdf2(password, salt, iterations, HashAlgorithmName.SHA256, expected.Length);
         return CryptographicOperations.FixedTimeEquals(expected, derived);
     }
-
-    /// Generate a random password suitable for a bootstrap admin. 18 bytes
-    /// of entropy encoded as base64url yields ~24 URL-safe characters.
-    public static string GenerateBootstrapPassword()
-    {
-        Span<byte> bytes = stackalloc byte[18];
-        RandomNumberGenerator.Fill(bytes);
-        return Convert.ToBase64String(bytes)
-            .TrimEnd('=')
-            .Replace('+', '-')
-            .Replace('/', '_');
-    }
 }

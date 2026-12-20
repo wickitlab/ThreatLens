@@ -42,6 +42,10 @@ The solution `ThreatLens.sln` contains nine projects, grouped as
   name/key fields.
 - `src/ThreatLens.Data/Migrations/`: three EF migrations
   (`InitialSchema`, `ServiceCredentials`, `Users`).
+- `src/ThreatLens.Data/DatabaseMigrations.cs`:
+  `MigrateOneAtATimeAsync`, which every service calls on startup. A
+  Postgres advisory lock lets one service apply pending migrations
+  while the others wait.
 - `src/ThreatLens.Data/ApiKeyAuth.cs`: SHA-256 hashing, fixed-time
   comparison, key generation, and `EnsureServiceCredentialAsync` for
   service-to-service credentials.
@@ -53,7 +57,8 @@ The solution `ThreatLens.sln` contains nine projects, grouped as
 1. **Ingest API** (`src/ThreatLens.Ingest.Api/Program.cs`). Two
    endpoints: `POST /events` and `POST /events/batch`. Both require
    the API key filter. On startup, `IngestAuth.InitializeAsync` runs
-   migrations and seeds an initial bootstrap key (logged once).
+   migrations and seeds the initial ingest key from
+   `THREATLENS_INGEST_KEY` (never logged).
 2. **Correlator Worker**
    (`src/ThreatLens.Correlator.Worker/Worker.cs`). Hosted background
    service. Every 5 seconds it loads enabled rules, pulls up to 200
@@ -70,8 +75,8 @@ The solution `ThreatLens.sln` contains nine projects, grouped as
 4. **Dashboard** (`src/ThreatLens.Dashboard/Program.cs`). Blazor
    Server. Cookie auth (`DashboardAuth.cs`) with PBKDF2-hashed
    passwords; bootstraps an `admin@threatlens.local` account on first
-   run, password from `THREATLENS_ADMIN_PASSWORD` or generated and
-   logged once. Calls the Query API over an internal HTTP client that
+   run, password from `THREATLENS_ADMIN_PASSWORD` (never logged).
+   Calls the Query API over an internal HTTP client that
    attaches a service-credential bearer key via `BearerKeyHandler`
    (`QueryApiCredential.cs`).
 
