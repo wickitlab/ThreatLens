@@ -104,9 +104,11 @@ In `DashboardAuth.AddDashboardAuth`:
 - **No rate limiting.** Neither API uses ASP.NET rate limiting
   middleware, so a stolen key has no throttling between it and
   Postgres.
-- **Migrations on startup.** Every service runs
-  `db.Database.MigrateAsync()` on boot. A compromised service
-  account therefore has DDL rights on the database.
+- **Migrations on startup.** Every service applies pending
+  migrations on boot (`MigrateOneAtATimeAsync`, which holds a
+  Postgres advisory lock so only one service migrates at a time).
+  A compromised service account therefore has DDL rights on the
+  database.
 - **Health endpoints.** `/health` and `/alive` are mapped only in
   development (`ServiceDefaults/Extensions.cs`); production exposure
   needs a deliberate decision.

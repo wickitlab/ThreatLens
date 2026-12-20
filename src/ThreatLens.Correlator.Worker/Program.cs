@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using ThreatLens.Correlator.Worker;
 using ThreatLens.Data;
 
@@ -18,7 +17,7 @@ var host = builder.Build();
 using (var scope = host.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ThreatLensDbContext>();
-    await db.Database.MigrateAsync();
+    await db.MigrateOneAtATimeAsync();
 }
 
 host.Run();

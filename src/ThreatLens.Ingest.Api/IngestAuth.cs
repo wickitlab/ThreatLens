@@ -17,7 +17,7 @@ public static class IngestAuth
         var db = scope.ServiceProvider.GetRequiredService<ThreatLensDbContext>();
         var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-        await db.Database.MigrateAsync();
+        await db.MigrateOneAtATimeAsync();
 
         var alreadySeeded = await db.ApiKeys.AnyAsync(k => k.Name == InitialKeyName);
         if (alreadySeeded) return;

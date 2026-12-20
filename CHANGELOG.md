@@ -26,6 +26,9 @@ tagged yet.
 - A fresh database gets its tables again. Since the EF Core 10.0.15 bump (#9) the services shipped EF Core
   Relational 10.0.14, so the migrations, built against 10.0.15, never loaded. `ThreatLens.Data` now
   references Relational 10.0.15 directly
+- Services no longer race each other through the migrations on a fresh database, where the slower one
+  crashed with "relation already exists". Each takes a Postgres advisory lock first, so one migrates and
+  the rest find nothing left to apply
 
 ### Security
 

@@ -42,6 +42,10 @@ The solution `ThreatLens.sln` contains nine projects, grouped as
   name/key fields.
 - `src/ThreatLens.Data/Migrations/`: three EF migrations
   (`InitialSchema`, `ServiceCredentials`, `Users`).
+- `src/ThreatLens.Data/DatabaseMigrations.cs`:
+  `MigrateOneAtATimeAsync`, which every service calls on startup. A
+  Postgres advisory lock lets one service apply pending migrations
+  while the others wait.
 - `src/ThreatLens.Data/ApiKeyAuth.cs`: SHA-256 hashing, fixed-time
   comparison, key generation, and `EnsureServiceCredentialAsync` for
   service-to-service credentials.

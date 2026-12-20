@@ -13,7 +13,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ThreatLensDbContext>();
-    await db.Database.MigrateAsync();
+    await db.MigrateOneAtATimeAsync();
 }
 
 app.MapDefaultEndpoints();
