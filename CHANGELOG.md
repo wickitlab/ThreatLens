@@ -19,3 +19,15 @@ tagged yet.
 
 - Ingest API, Query API, Correlator worker, and Blazor dashboard scaffolding on .NET Aspire
 - CI (`ci.yml`) running restore, build, and tests; CodeQL scanning (`security.yml`)
+
+### Fixed
+
+- The AppHost now passes the database to the dashboard, which could not start under Aspire without it
+
+### Security
+
+- The bootstrap admin password and the first ingest key now come from `THREATLENS_ADMIN_PASSWORD` and
+  `THREATLENS_INGEST_KEY`, which the AppHost generates once and keeps in its user secrets. The services
+  no longer make them up and write them to the application log, and a fresh install without them
+  refuses to start (CodeQL `cs/cleartext-storage-of-sensitive-information` and
+  `cs/exposure-of-sensitive-information`)

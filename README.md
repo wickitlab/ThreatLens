@@ -61,9 +61,9 @@ Built with .NET 10, ASP.NET Core minimal APIs, EF Core with PostgreSQL, Redis an
 
    The Aspire dashboard opens on a localhost port printed in the console. From there you can reach each service, inspect traces and watch logs.
 
-3. Copy the one-time secrets from the service logs (Aspire dashboard, Console tab):
-   - the **initial ingest API key**, logged by `ingest-api` on first start (`tl_` prefix; it cannot be retrieved later)
-   - the **bootstrap dashboard admin** (`admin@threatlens.local`) and its password, logged by `dashboard` on first start unless you set `THREATLENS_ADMIN_PASSWORD`
+3. Read the first-run secrets in the Aspire dashboard. Aspire generates both on the first run and keeps them in the AppHost's user secrets, so later runs reuse them; no service writes them to its log:
+   - the **initial ingest API key** is `THREATLENS_INGEST_KEY` in the `ingest-api` resource's environment variables (`tl_` prefix)
+   - the **bootstrap dashboard admin** is `admin@threatlens.local`, and its password is the `threatlens-admin-password` parameter
 
 4. Run the tests:
 
@@ -71,7 +71,7 @@ Built with .NET 10, ASP.NET Core minimal APIs, EF Core with PostgreSQL, Redis an
    dotnet test tests/ThreatLens.Tests/ThreatLens.Tests.csproj
    ```
 
-To iterate on a single service without Aspire, configure your own Postgres and Redis connection strings in that service's `appsettings.Development.json`, then run it directly:
+To iterate on a single service without Aspire, configure your own Postgres and Redis connection strings in that service's `appsettings.Development.json`, then run it directly. On an empty database, also set `THREATLENS_INGEST_KEY` for the Ingest API or `THREATLENS_ADMIN_PASSWORD` for the Dashboard (see below); without them the service refuses to start:
 
 ```bash
 dotnet run --project src/ThreatLens.Ingest.Api
@@ -81,7 +81,8 @@ dotnet run --project src/ThreatLens.Ingest.Api
 
 | Variable | Used by | Purpose |
 | --- | --- | --- |
-| `THREATLENS_ADMIN_PASSWORD` | Dashboard | Password for the bootstrap admin created on first start. Must be at least 12 characters; if unset or shorter, a random password is generated and logged once. |
+| `THREATLENS_ADMIN_PASSWORD` | Dashboard | Password for the bootstrap admin (`admin@threatlens.local`), created on first start when there are no users. At least 12 characters. The AppHost generates one; without Aspire, set it yourself, or the Dashboard refuses to start on an empty database. |
+| `THREATLENS_INGEST_KEY` | Ingest API | The first ingest API key, seeded on first start: `tl_` followed by at least 32 characters. The AppHost generates one; without Aspire, set it yourself, or the Ingest API refuses to start on an empty database. |
 
 ## Features (built)
 
@@ -181,10 +182,10 @@ Design notes are in [ARCHITECTURE.md](ARCHITECTURE.md) and [HOW_IT_WORKS.md](HOW
 
 ThreatLens is a demo stack, and [SECURITY.md](SECURITY.md) lists its trust boundaries and known limitations. Report vulnerabilities to support@wickitlab.com rather than in a public issue.
 
-- API keys are 32 random bytes, stored only as SHA-256 hashes, compared in fixed time; plaintext keys are shown once in the logs
+- API keys are stored only as SHA-256 hashes and compared in fixed time, and no key or password is written to the logs: the first ingest key and the admin password come from environment variables the AppHost generates
 - Dashboard cookies are `HttpOnly` and `SameSite=Strict`, with an 8-hour sliding expiry
 - The dashboard's service key is stored in plaintext in the database, so it suits a single-host dev setup and not a shared production database
-- There is no rate limiting, no audit log, and the first-start key and admin password appear in the application log
+- There is no rate limiting and no audit log
 - Every service runs migrations on startup, so a compromised service account has DDL rights on the database
 
 ## What's not yet built

@@ -7,7 +7,7 @@ namespace ThreatLens.Data;
 
 /// Helpers for issuing and validating API keys. Keys are 32 random bytes
 /// encoded as URL-safe base64 ("tl_" prefix for human recognition). Only the
-/// SHA-256 hash is persisted; the plaintext key is shown once at creation.
+/// SHA-256 hash is persisted; the plaintext key is never logged.
 public static class ApiKeyAuth
 {
     public const string KeyPrefixLabel = "tl_";

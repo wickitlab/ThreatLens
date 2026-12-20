@@ -35,8 +35,9 @@ public static class DashboardAuth
         services.AddCascadingAuthenticationState();
     }
 
-    /// Seed the bootstrap admin if no users exist, logging the generated
-    /// password once at WARNING level.
+    /// Seed the bootstrap admin if no users exist. The password comes from
+    /// THREATLENS_ADMIN_PASSWORD only (see BootstrapSecrets), so nothing about
+    /// the account is ever written to the log.
     public static async Task SeedBootstrapAdminAsync(WebApplication app)
     {
         using var scope = app.Services.CreateScope();
@@ -45,29 +46,18 @@ public static class DashboardAuth
 
         if (await db.Users.AnyAsync()) return;
 
-        var password = Environment.GetEnvironmentVariable("THREATLENS_ADMIN_PASSWORD");
-        var generated = string.IsNullOrEmpty(password) || password.Length < 12;
-        if (generated) password = PasswordHasher.GenerateBootstrapPassword();
+        var password = BootstrapSecrets.RequireAdminPassword(
+            Environment.GetEnvironmentVariable(BootstrapSecrets.AdminPasswordVariable));
 
         db.Users.Add(new User
         {
             Email = BootstrapAdminEmail,
-            PasswordHash = PasswordHasher.Hash(password!),
+            PasswordHash = PasswordHasher.Hash(password),
             CreatedAt = DateTimeOffset.UtcNow,
         });
         await db.SaveChangesAsync();
 
-        if (generated)
-        {
-            logger.LogWarning("No dashboard users found; created bootstrap admin");
-            logger.LogWarning("Email: {Email}", BootstrapAdminEmail);
-            logger.LogWarning("Password (shown once): {Password}", password);
-            logger.LogWarning("Record it now and rotate after first login");
-        }
-        else
-        {
-            logger.LogWarning("Created bootstrap admin {Email} from THREATLENS_ADMIN_PASSWORD", BootstrapAdminEmail);
-        }
+        logger.LogWarning("Created the bootstrap dashboard admin from THREATLENS_ADMIN_PASSWORD");
     }
 
     public static ClaimsPrincipal BuildPrincipal(User user)
