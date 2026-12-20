@@ -29,6 +29,9 @@ tagged yet.
 - Services no longer race each other through the migrations on a fresh database, where the slower one
   crashed with "relation already exists". Each takes a Postgres advisory lock first, so one migrates and
   the rest find nothing left to apply
+- The dashboard can create its Query API credential again. `EnsureServiceCredentialAsync` opened its own
+  transaction, which the retrying execution strategy of Aspire's Npgsql integration refuses; one
+  `SaveChanges` already writes both rows atomically
 
 ### Security
 
