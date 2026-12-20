@@ -87,7 +87,7 @@ dotnet run --project src/ThreatLens.Ingest.Api
 
 ### Ingest and query
 
-- **Ingest API**: `POST /events` and `POST /events/batch` accept log events with source, severity, message, host, optional timestamp and raw payload
+- **Ingest API**: `POST /events` and `POST /events/batch` accept log events with source, severity, message, host, optional timestamp and raw payload. A batch takes at most 1000 events; a larger one is refused with `400` and nothing is written
 - **API-key auth**: ingest and query endpoints require a bearer key; keys are stored as SHA-256 hashes and can be revoked
 - **Query API**: `GET /events` with `limit` (clamped to 1-500), `afterId` cursor, `minSeverity` and `source` filters; `GET /events/{id}`; `GET /stats` for the 24-hour severity breakdown plus total and pending counts
 
