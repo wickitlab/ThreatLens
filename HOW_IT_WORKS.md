@@ -65,7 +65,7 @@ dotnet run --project src/ThreatLens.AppHost
 Aspire prints a localhost URL for its dashboard. Each service is
 listed there with its own port, traces, and logs. On the first run
 Aspire also generates the two bootstrap secrets and keeps them in
-the AppHost's user secrets: the ingest key is `THREATLENS_INGEST_KEY`
+its secrets store (`~/.aspire/secrets`): the ingest key is `THREATLENS_INGEST_KEY`
 on `ingest-api`, and the `admin@threatlens.local` password is the
 `threatlens-admin-password` parameter. Neither service logs them.
 

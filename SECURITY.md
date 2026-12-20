@@ -64,7 +64,8 @@ few business days.
   make one up and print it.
 - **Where the bootstrap secrets come from.** The AppHost generates
   both on the first run (`GenerateParameterDefault`, persisted) and
-  keeps them in its user secrets as
+  keeps them in Aspire's secrets store on the developer's machine
+  (`~/.aspire/secrets/<UserSecretsId>/`) as
   `Parameters:threatlens-admin-password` and
   `Parameters:threatlens-ingest-key`, the same way Aspire keeps the
   Postgres password it generates.
@@ -111,7 +112,7 @@ In `DashboardAuth.AddDashboardAuth`:
   needs a deliberate decision.
 - **No audit log.** API key use, login attempts, and rule changes
   are not separately audited beyond standard request logs.
-- **Bootstrap secrets in user secrets.** Under Aspire, the
-  generated admin password and ingest key sit in plaintext in the
-  AppHost's user secrets file on the developer's machine, next to
-  the Postgres password Aspire generates.
+- **Bootstrap secrets in Aspire's secrets store.** Under Aspire,
+  the generated admin password and ingest key sit in plaintext in
+  the AppHost's file under `~/.aspire/secrets` on the developer's
+  machine, next to the Postgres password Aspire generates.

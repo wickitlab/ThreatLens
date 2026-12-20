@@ -9,7 +9,8 @@ var threatLensDb = postgres.AddDatabase("threatlens");
 var redis = builder.AddRedis("redis").WithRedisInsight();
 
 // First-run secrets. Aspire generates each value on the first run and keeps it
-// in this project's user secrets, so a fresh clone needs no setup and no service
+// in its secrets store on this machine (~/.aspire/secrets, under this project's
+// UserSecretsId), so a fresh clone needs no setup and no service
 // has to print a secret for someone to copy out of its log. Both show in the
 // Aspire dashboard: the admin password as the threatlens-admin-password
 // parameter, the ingest key as THREATLENS_INGEST_KEY on ingest-api.

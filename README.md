@@ -61,7 +61,7 @@ Built with .NET 10, ASP.NET Core minimal APIs, EF Core with PostgreSQL, Redis an
 
    The Aspire dashboard opens on a localhost port printed in the console. From there you can reach each service, inspect traces and watch logs.
 
-3. Read the first-run secrets in the Aspire dashboard. Aspire generates both on the first run and keeps them in the AppHost's user secrets, so later runs reuse them; no service writes them to its log:
+3. Read the first-run secrets in the Aspire dashboard. Aspire generates both on the first run and keeps them in its secrets store on your machine (`~/.aspire/secrets`), so later runs reuse them; no service writes them to its log:
    - the **initial ingest API key** is `THREATLENS_INGEST_KEY` in the `ingest-api` resource's environment variables (`tl_` prefix)
    - the **bootstrap dashboard admin** is `admin@threatlens.local`, and its password is the `threatlens-admin-password` parameter
 
