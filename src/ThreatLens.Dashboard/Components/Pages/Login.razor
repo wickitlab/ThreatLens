@@ -18,11 +18,11 @@
     <AntiforgeryToken />
     <div>
         <label>Email</label>
-        <InputText @bind-Value="_model.Email" autocomplete="username" required />
+        <InputText @bind-Value="_model!.Email" autocomplete="username" required />
     </div>
     <div>
         <label>Password</label>
-        <InputText type="password" @bind-Value="_model.Password" autocomplete="current-password" required />
+        <InputText type="password" @bind-Value="_model!.Password" autocomplete="current-password" required />
     </div>
     @if (!string.IsNullOrEmpty(_error))
     {
@@ -33,16 +33,19 @@
 
 @code {
     [SupplyParameterFromForm]
-    private LoginModel _model { get; set; } = new();
+    private LoginModel? _model { get; set; }
 
     private string? _error;
+
+    // Not a property initializer: Blazor can overwrite that with null when the form is posted (BL0008).
+    protected override void OnInitialized() => _model ??= new();
 
     private async Task OnSubmit()
     {
         var user = await Db.Users
-            .FirstOrDefaultAsync(u => u.Email == _model.Email && u.Active);
+            .FirstOrDefaultAsync(u => u.Email == _model!.Email && u.Active);
 
-        if (user is null || !PasswordHasher.Verify(_model.Password, user.PasswordHash))
+        if (user is null || !PasswordHasher.Verify(_model!.Password, user.PasswordHash))
         {
             _error = "Invalid email or password.";
             return;
