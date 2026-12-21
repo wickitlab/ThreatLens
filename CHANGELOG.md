@@ -17,6 +17,8 @@ tagged yet.
 - The AppHost adds its services with `AddDotnetProject` from `Aspire.Hosting.Dotnet`, because Aspire 17
   made `AddProject<T>` obsolete (four CS0618 build warnings). It builds the services itself when it
   starts, so it no longer references them as projects
+- CI installs the .NET version `global.json` pins, and fails on build warnings and on packages with a
+  known high or critical vulnerability
 
 ### Added
 
@@ -26,6 +28,7 @@ tagged yet.
 ### Fixed
 
 - The AppHost now passes the database to the dashboard, which could not start under Aspire without it
+- Posting the sign-in form without its fields shows the normal error instead of failing with a 500
 - A fresh database gets its tables again. Since the EF Core 10.0.15 bump (#9) the services shipped EF Core
   Relational 10.0.14, so the migrations, built against 10.0.15, never loaded. `ThreatLens.Data` now
   references Relational 10.0.15 directly

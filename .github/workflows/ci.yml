@@ -17,12 +17,17 @@ jobs:
   build:
     name: Build & Test
     runs-on: ubuntu-latest
+    env:
+      # A warning fails the run, and so does a package with a known high or critical vulnerability
+      # (NU1903, NU1904). Low and moderate ones (NU1901, NU1902) stay warnings, and so does ASPIRE012:
+      # Aspire 17 calls the AppHost's project SDK obsolete, but it still works.
+      STRICT: -warnaserror -warnnotaserror:NU1901;NU1902;ASPIRE012
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 9.0.x
+          global-json-file: global.json
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -33,15 +38,15 @@ jobs:
             nuget-${{ runner.os }}-
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore $STRICT
 
       - name: Build
-        run: dotnet build --no-restore --configuration Release
+        run: dotnet build --no-restore --configuration Release $STRICT
 
       - name: Test
         run: dotnet test tests/ThreatLens.Tests/ThreatLens.Tests.csproj --no-build --configuration Release --verbosity normal
 
-      - name: Check for vulnerable packages
+      - name: List vulnerable packages
         run: dotnet list package --vulnerable --include-transitive
 
   automerge:
