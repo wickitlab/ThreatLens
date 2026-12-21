@@ -11,16 +11,10 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
     <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\ThreatLens.Ingest.Api\ThreatLens.Ingest.Api.csproj" />
-    <ProjectReference Include="..\ThreatLens.Correlator.Worker\ThreatLens.Correlator.Worker.csproj" />
-    <ProjectReference Include="..\ThreatLens.Query.Api\ThreatLens.Query.Api.csproj" />
-    <ProjectReference Include="..\ThreatLens.Dashboard\ThreatLens.Dashboard.csproj" />
   </ItemGroup>
 
 </Project>

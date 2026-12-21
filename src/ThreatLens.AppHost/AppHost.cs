@@ -26,24 +26,27 @@ var ingestKey = builder.AddParameter(
     secret: true,
     persist: true);
 
-builder.AddProject<Projects.ThreatLens_Ingest_Api>("ingest-api")
+// The services are added by project path, relative to this project's folder.
+// Aspire 17 made AddProject<T> obsolete; AddDotnetProject builds each service
+// when the AppHost starts, so the AppHost needs no project references to them.
+builder.AddDotnetProject("ingest-api", "../ThreatLens.Ingest.Api/ThreatLens.Ingest.Api.csproj")
     .WithReference(threatLensDb)
     .WithReference(redis)
     .WithEnvironment("THREATLENS_INGEST_KEY", ReferenceExpression.Create($"tl_{ingestKey}"))
     .WaitFor(threatLensDb)
     .WaitFor(redis);
 
-builder.AddProject<Projects.ThreatLens_Correlator_Worker>("correlator")
+builder.AddDotnetProject("correlator", "../ThreatLens.Correlator.Worker/ThreatLens.Correlator.Worker.csproj")
     .WithReference(threatLensDb)
     .WithReference(redis)
     .WaitFor(threatLensDb)
     .WaitFor(redis);
 
-builder.AddProject<Projects.ThreatLens_Query_Api>("query-api")
+builder.AddDotnetProject("query-api", "../ThreatLens.Query.Api/ThreatLens.Query.Api.csproj")
     .WithReference(threatLensDb)
     .WaitFor(threatLensDb);
 
-builder.AddProject<Projects.ThreatLens_Dashboard>("dashboard")
+builder.AddDotnetProject("dashboard", "../ThreatLens.Dashboard/ThreatLens.Dashboard.csproj")
     .WithReference(threatLensDb)
     .WithReference(redis)
     .WithEnvironment("THREATLENS_ADMIN_PASSWORD", adminPassword)
